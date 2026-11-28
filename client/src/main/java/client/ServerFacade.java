@@ -9,11 +9,13 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.net.http.WebSocket;
 import java.util.Collection;
 import java.util.Map;
 
 public class ServerFacade {
     private final HttpClient client = HttpClient.newHttpClient();
+
     private final String serverUrl;
 
     public ServerFacade(String url) {
@@ -44,7 +46,7 @@ public class ServerFacade {
                 .build();
         try {
             var response = client.send(request, HttpResponse.BodyHandlers.ofString());
-            if (!codeIsGood(response.statusCode())) {
+            if (codeIsGood(response.statusCode())) {
                 throw new RuntimeException("Couldn't register user, try again" + String.valueOf(response.statusCode()));
             }
             return new Gson().fromJson(response.body(), AuthData.class);
@@ -64,7 +66,7 @@ public class ServerFacade {
                 .build();
         try {
             var response = client.send(request, HttpResponse.BodyHandlers.ofString());
-            if (!codeIsGood(response.statusCode())) {
+            if (codeIsGood(response.statusCode())) {
                 throw new RuntimeException("Couldn't login user, try again");
             }
             return new Gson().fromJson(response.body(), AuthData.class);
@@ -81,7 +83,7 @@ public class ServerFacade {
                 .build();
         try {
             var response = client.send(request, HttpResponse.BodyHandlers.ofString());
-            if (!codeIsGood(response.statusCode())) {
+            if (codeIsGood(response.statusCode())) {
                 throw new RuntimeException("Couldn't logout user, try again");
             }
         } catch (Exception ex) {
@@ -102,7 +104,7 @@ public class ServerFacade {
                 .build();
         try {
             var response = client.send(request, HttpResponse.BodyHandlers.ofString());
-            if (!codeIsGood(response.statusCode())) {
+            if (codeIsGood(response.statusCode())) {
                 throw new RuntimeException("Couldn't create game, try again");
             }
             return new Gson().fromJson(response.body(), CreateGameResponse.class);
@@ -120,7 +122,7 @@ public class ServerFacade {
         try {
             Type type = new TypeToken<Map<String, Collection<ShowGamesResponse>>>() {}.getType();
             var response = client.send(request, HttpResponse.BodyHandlers.ofString());
-            if (!codeIsGood(response.statusCode())) {
+            if (codeIsGood(response.statusCode())) {
                 throw new RuntimeException("Couldn't access list of games, please try again");
             }
             Map<String, Collection<ShowGamesResponse>> games = new Gson().fromJson(response.body(), type);
@@ -140,7 +142,7 @@ public class ServerFacade {
                 .build();
         try {
             var response = client.send(request, HttpResponse.BodyHandlers.ofString());
-            if (!codeIsGood(response.statusCode())) {
+            if (codeIsGood(response.statusCode())) {
                 throw new RuntimeException("Couldn't join/observe game, please try again");
             }
         } catch (Exception ex) {
@@ -149,7 +151,7 @@ public class ServerFacade {
     }
 
     private boolean codeIsGood(int code) {
-        return code/100 == 2;
+        return code / 100 != 2;
 
     }
 }

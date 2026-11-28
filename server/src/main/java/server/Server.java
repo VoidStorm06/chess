@@ -34,6 +34,12 @@ public class Server {
                 .post("/game", this::createGameHandler)
         //joins a game
                 .put("/game", this::joinHandler)
+        //simpleWSConnectionTest
+                .ws("/ws", ws -> {
+                    ws.onConnect(ctx -> System.out.println("Connected"));
+                    ws.onMessage(ctx -> ctx.send(ctx.message()));
+                    ws.onClose(ctx -> System.out.println("Closed"));
+                })
         //exceptions
                 .exception(DataAccessException.class, this::exceptionHandler);
     }
@@ -98,4 +104,6 @@ public class Server {
     private void deleteHandler(Context context) throws DataAccessException {
         services.deleteDatabases();
     }
+
+
 }
