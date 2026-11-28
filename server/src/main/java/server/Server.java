@@ -5,14 +5,16 @@ import dataaccess.DataAccessException;
 import dataaccess.sql.SQLDAO;
 import io.javalin.*;
 import io.javalin.http.Context;
+import io.javalin.websocket.*;
 import model.*;
+import org.jetbrains.annotations.NotNull;
 import service.*;
 
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
-public class Server {
+public class Server implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
     private final Services services;
     private final Javalin javalin;
 
@@ -36,9 +38,9 @@ public class Server {
                 .put("/game", this::joinHandler)
         //simpleWSConnectionTest
                 .ws("/ws", ws -> {
-                    ws.onConnect(ctx -> System.out.println("Connected"));
-                    ws.onMessage(ctx -> ctx.send(ctx.message()));
-                    ws.onClose(ctx -> System.out.println("Closed"));
+                    ws.onConnect(this);
+                    ws.onMessage(this);
+                    ws.onClose(this);
                 })
         //exceptions
                 .exception(DataAccessException.class, this::exceptionHandler);
@@ -105,5 +107,20 @@ public class Server {
         services.deleteDatabases();
     }
 
+    @Override
+    public void handleConnect(@NotNull WsConnectContext context) throws Exception {
+        System.out.println("Connected");
+        context.enableAutomaticPings();
+    }
 
+    @Override
+    public void handleClose(@NotNull WsCloseContext context) throws Exception {
+        System.out.println("Closed Connection");
+    }
+
+    @Override
+    public void handleMessage(@NotNull WsMessageContext context) throws Exception {
+
+
+    }
 }
