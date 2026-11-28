@@ -2,8 +2,11 @@ package client;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
+import io.javalin.router.Endpoint;
 import model.*;
-
+import org.eclipse.jetty.websocket.api.Session;
+import org.eclipse.jetty.websocket.api.WebSocketContainer;
+import org.eclipse.jetty.websocket.common.WebSocketSession;
 import java.lang.reflect.Type;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -15,8 +18,8 @@ import java.util.Map;
 
 public class ServerFacade {
     private final HttpClient client = HttpClient.newHttpClient();
-
     private final String serverUrl;
+  //  private final Session session;
 
     public ServerFacade(String url) {
         serverUrl = url;
@@ -149,6 +152,13 @@ public class ServerFacade {
             throw new RuntimeException("Server Error: " + ex.getMessage());
         }
     }
+
+//    public void observeGame(String authToken, int gameId) throws Exception {
+//        WebSocket ws = HttpClient.newHttpClient()
+//                .newWebSocketBuilder()
+//                .buildAsync(URI.create(serverUrl.replace("http", "ws"), ))
+//                .join();
+//    }
 
     private boolean codeIsGood(int code) {
         return code / 100 != 2;
