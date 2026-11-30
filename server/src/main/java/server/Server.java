@@ -9,14 +9,15 @@ import io.javalin.websocket.*;
 import model.*;
 import org.jetbrains.annotations.NotNull;
 import service.*;
+import websocket.commands.UserGameCommand;
+import jakarta.websocket.*;
 
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 public class Server implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
     private final Services services;
     private final Javalin javalin;
+    Map<Integer, ArrayList<Session>> connectionManager = new HashMap<>();
 
     public Server() {
         services = new Services(new SQLDAO());
@@ -120,6 +121,7 @@ public class Server implements WsConnectHandler, WsMessageHandler, WsCloseHandle
 
     @Override
     public void handleMessage(@NotNull WsMessageContext context) throws Exception {
+        UserGameCommand command = new Gson().fromJson(context.message(), UserGameCommand.class);
 
 
     }

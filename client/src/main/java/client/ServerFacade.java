@@ -5,13 +5,11 @@ import com.google.gson.reflect.TypeToken;
 import jakarta.websocket.*;
 import jakarta.websocket.Endpoint;
 import model.*;
-import org.eclipse.jetty.websocket.common.WebSocketSession;
 import java.lang.reflect.Type;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.net.http.WebSocket;
 import java.util.Collection;
 import java.util.Map;
 
@@ -159,7 +157,6 @@ public class ServerFacade extends Endpoint {
             throw new RuntimeException("Server Error: " + ex.getMessage());
         }
     }
-
 
     private boolean codeIsGood(int code) {
         return code / 100 != 2;
