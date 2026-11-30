@@ -6,6 +6,7 @@ import chess.ChessPiece;
 import chess.ChessPosition;
 import model.*;
 
+import java.util.ArrayList;
 import java.util.Objects;
 import java.util.Scanner;
 
@@ -60,9 +61,9 @@ public class ClientLogic {
                         case "help" -> help();
                         case "redraw" -> redraw();
                         case "leave" -> leave();
-                        case "move" -> makeMove();
+                        case "move" -> makeMove(inputs);
                         case "resign" -> resign();
-                        case "highlight" -> highlightMoves();
+                        case "highlight" -> highlightMoves(inputs);
                         default -> throw new SecurityException("Cannot perform action");
                     };
                 }
@@ -89,19 +90,44 @@ public class ClientLogic {
         }
     }
 
-    private String highlightMoves() {
+    private String highlightMoves(String[] inputs) {
+        if (inputs.length != 2) {
+            throw new IllegalArgumentException("Incorrect number of arguments");
+        }
+        if (!inputs[1].matches("[a-h][1-8]")) {
+            throw new IllegalArgumentException("Not a valid move");
+        }
+        String[] input = inputs[1].split("");
+        int getPos = Character.toLowerCase(Integer.parseInt(input[0])) - 'a';
+        int getCol = Integer.parseInt(input[1]);
+        //rework printGame to account for the colors,
+        // or make a second that includes an array of pos to change color
+        return "";
     }
 
     private String resign() {
+        inGame = false;
+        return "Game has been resigned";
     }
 
-    private String makeMove() {
+    private String makeMove(String[] inputs) {
+        if (inputs.length != 3) {
+            throw new IllegalArgumentException("Incorrect number of arguments");
+        }
+        if (!inputs[1].matches("[a-h][1-8]") || !inputs[2].matches("[a-h][1-8]")) {
+            throw new IllegalArgumentException("Input valid moves");
+        }
+        return "";
     }
 
     private String leave() {
+        inGame = false;
+        return "leaving game";
     }
 
     private String redraw() {
+        //printGame(new ChessGame(), )
+        return "";
     }
 
     private String quit() {
@@ -247,6 +273,7 @@ public class ClientLogic {
             } else {
                 printGame(new ChessGame(), "black");
             }
+            inGame = true;
             return "";
         } catch (Exception ex) {
             return ex.getMessage();
@@ -265,10 +292,12 @@ public class ClientLogic {
             }
             serverFacade.joinGame(authToken, Integer.parseInt(inputs[1]), "observer");
             printGame(new ChessGame(), "white");
+            inGame = true;
             return "";
         } catch (Exception ex) {
             return ex.getMessage();
         }
+
     }
 
     private void printGame(ChessGame game, String playerColor) {
