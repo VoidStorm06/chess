@@ -5,6 +5,7 @@ import com.google.gson.reflect.TypeToken;
 import jakarta.websocket.*;
 import jakarta.websocket.Endpoint;
 import model.*;
+import websocket.commands.UserGameCommand;
 import websocket.messages.ServerMessage;
 
 import java.io.IOException;
@@ -156,6 +157,8 @@ public class ServerFacade extends Endpoint {
             throw new RuntimeException("Server Error: " + ex.getMessage());
         }
         startWS();
+        UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameId);
+        session.getBasicRemote().sendText(new Gson().toJson(command));
     }
 
     private void startWS() throws Exception {
@@ -173,17 +176,21 @@ public class ServerFacade extends Endpoint {
                 }
             });
         } catch (Exception ex) {
-            throw new Exception("Something went wrong");
+            throw new Exception("Error: " + ex.getMessage());
         }
     }
 
-    private void foundError(ServerMessage serverMessage) {
+
+    private void loadGame(ServerMessage serverMessage) {
+
     }
 
     private void notification(ServerMessage serverMessage) {
+
     }
 
-    private void loadGame(ServerMessage serverMessage) {
+    private void foundError(ServerMessage serverMessage) {
+
     }
 
     public void close() throws IOException {
@@ -194,7 +201,6 @@ public class ServerFacade extends Endpoint {
 
     private boolean codeIsGood(int code) {
         return code / 100 != 2;
-
     }
 
     @Override

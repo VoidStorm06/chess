@@ -56,22 +56,22 @@ public class ClientLogic {
         String[] inputs = input.toLowerCase().split(" ");
         try {
             if (!loggedIn) {
-                if (!inGame) {
-                    return switch (inputs[0]) {
-                        case "help" -> help();
-                        case "redraw" -> redraw();
-                        case "leave" -> leave();
-                        case "move" -> makeMove(inputs);
-                        case "resign" -> resign();
-                        case "highlight" -> highlightMoves(inputs);
-                        default -> throw new SecurityException("Cannot perform action");
-                    };
-                }
                 return switch (inputs[0]) {
                     case "help" -> help();
                     case "quit" -> "quit";
                     case "login" -> login(inputs);
                     case "register" -> register(inputs);
+                    default -> throw new SecurityException("Cannot perform action");
+                };
+            }
+            if (inGame) {
+                return switch (inputs[0]) {
+                    case "help" -> help();
+                    case "redraw" -> redraw();
+                    case "leave" -> leave();
+                    case "move" -> makeMove(inputs);
+                    case "resign" -> resign();
+                    case "highlight" -> highlightMoves(inputs);
                     default -> throw new SecurityException("Cannot perform action");
                 };
             }
@@ -269,9 +269,9 @@ public class ClientLogic {
             }
             serverFacade.joinGame(authToken, Integer.parseInt(inputs[1]), inputs[2]);
             if (inputs[2].equals("white")) {
-                printGame(new ChessGame(), "white");
+
             } else {
-                printGame(new ChessGame(), "black");
+
             }
             inGame = true;
             return "";

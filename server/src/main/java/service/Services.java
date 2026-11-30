@@ -3,6 +3,7 @@ package service;
 import dataaccess.DAO;
 import dataaccess.DataAccessException;
 import model.*;
+import websocket.commands.UserGameCommand;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -110,6 +111,22 @@ public class Services {
         if (dataAccess.getAuth(authToken) == null) {
             throw new DataAccessException("unauthorized");
         }
+    }
+
+    public void connect(UserGameCommand command) {
+
+    }
+
+    public void makeMove(UserGameCommand command) {
+
+    }
+
+    public void leave(UserGameCommand command) {
+
+    }
+
+    public void resign(UserGameCommand command) {
+
     }
 }
 

@@ -122,7 +122,12 @@ public class Server implements WsConnectHandler, WsMessageHandler, WsCloseHandle
     @Override
     public void handleMessage(@NotNull WsMessageContext context) throws Exception {
         UserGameCommand command = new Gson().fromJson(context.message(), UserGameCommand.class);
-
+        switch (command.getCommandType()) {
+            case CONNECT -> services.connect(command);
+            case MAKE_MOVE -> services.makeMove(command);
+            case LEAVE -> services.leave(command);
+            case RESIGN -> services.resign(command);
+        }
 
     }
 }

@@ -14,6 +14,7 @@ public class ChessGame {
     private ChessPosition wKingPos;
     private ChessPosition bKingPos;
     private TeamColor currColor;
+    private boolean finished = false;
 
     public ChessGame() {
         board = new ChessBoard();
@@ -266,5 +267,9 @@ public class ChessGame {
      */
     public ChessBoard getBoard() {
         return board;
+    }
+
+    public void gameFinished() {
+        finished = true;
     }
 }
