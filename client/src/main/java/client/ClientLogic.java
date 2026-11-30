@@ -15,10 +15,15 @@ public class ClientLogic {
     private String user = null;
     private final ServerFacade serverFacade;
     boolean loggedIn = false;
+    boolean inGame = false;
     private String authToken;
 
-    public ClientLogic(String url) {
-        serverFacade = new ServerFacade(url);
+    public ClientLogic(String url) throws Exception{
+        try {
+            serverFacade = new ServerFacade(url);
+        } catch (Exception ex) {
+            throw new RuntimeException("Couldn't make Server Facade Connection");
+        }
     }
 
     public void run() {
@@ -50,6 +55,17 @@ public class ClientLogic {
         String[] inputs = input.toLowerCase().split(" ");
         try {
             if (!loggedIn) {
+                if (!inGame) {
+                    return switch (inputs[0]) {
+                        case "help" -> help();
+                        case "redraw" -> redraw();
+                        case "leave" -> leave();
+                        case "move" -> makeMove();
+                        case "resign" -> resign();
+                        case "highlight" -> highlightMoves();
+                        default -> throw new SecurityException("Cannot perform action");
+                    };
+                }
                 return switch (inputs[0]) {
                     case "help" -> help();
                     case "quit" -> "quit";
@@ -73,6 +89,21 @@ public class ClientLogic {
         }
     }
 
+    private String highlightMoves() {
+    }
+
+    private String resign() {
+    }
+
+    private String makeMove() {
+    }
+
+    private String leave() {
+    }
+
+    private String redraw() {
+    }
+
     private String quit() {
         logout();
         return "quit";
@@ -85,6 +116,16 @@ public class ClientLogic {
                     - quit - closes the program
                     - login <USERNAME> <PASSWORD> - sign in with pre-existing user
                     - register <USERNAME> <PASSWORD> <EMAIL> - make a new user
+                    """;
+        }
+        if (inGame) {
+            return """
+                    - help - shows available commands
+                    - redraw - redraws the current game board
+                    - leave - leaves current game, but not as a resignation
+                    - move <START POSITION> <END POSITION> - makes a chess move
+                    - resign - forfeits the current game
+                    - highlight <CHESS POSITION> - highlights legal moves for the selected chess piece
                     """;
         }
         return """

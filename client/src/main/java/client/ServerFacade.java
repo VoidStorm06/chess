@@ -2,7 +2,8 @@ package client;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
-import io.javalin.router.Endpoint;
+import jakarta.websocket.*;
+import jakarta.websocket.Endpoint;
 import model.*;
 import org.eclipse.jetty.websocket.api.Session;
 import org.eclipse.jetty.websocket.api.WebSocketContainer;
@@ -16,10 +17,9 @@ import java.net.http.WebSocket;
 import java.util.Collection;
 import java.util.Map;
 
-public class ServerFacade {
+public class ServerFacade extends Endpoint {
     private final HttpClient client = HttpClient.newHttpClient();
     private final String serverUrl;
-  //  private final Session session;
 
     public ServerFacade(String url) {
         serverUrl = url;
@@ -162,6 +162,11 @@ public class ServerFacade {
 
     private boolean codeIsGood(int code) {
         return code / 100 != 2;
+
+    }
+
+    @Override
+    public void onOpen(jakarta.websocket.Session session, EndpointConfig endpointConfig) {
 
     }
 }
