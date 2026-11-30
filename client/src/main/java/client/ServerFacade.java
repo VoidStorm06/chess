@@ -5,6 +5,8 @@ import com.google.gson.reflect.TypeToken;
 import jakarta.websocket.*;
 import jakarta.websocket.Endpoint;
 import model.*;
+import websocket.messages.ServerMessage;
+
 import java.lang.reflect.Type;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -16,15 +18,10 @@ import java.util.Map;
 public class ServerFacade extends Endpoint {
     private final HttpClient client = HttpClient.newHttpClient();
     private final String serverUrl;
-    private final Session session;
 
     public ServerFacade(String url) throws Exception{
         try {
             serverUrl = url;
-            String wsUrl = url.replace("http", "ws");
-            URI wsUri = new URI(wsUrl + "/ws");
-            WebSocketContainer container = ContainerProvider.getWebSocketContainer();
-            this.session = container.connectToServer(this, wsUri);
         } catch (Exception ex) {
             throw new Exception("Something went wrong");
         }
@@ -156,6 +153,35 @@ public class ServerFacade extends Endpoint {
         } catch (Exception ex) {
             throw new RuntimeException("Server Error: " + ex.getMessage());
         }
+        startWS();
+    }
+
+    private void startWS() throws Exception {
+        try {
+            String wsUrl = serverUrl.replace("http", "ws");
+            URI wsUri = new URI(wsUrl + "/ws");
+            WebSocketContainer container = ContainerProvider.getWebSocketContainer();
+            Session session = container.connectToServer(this, wsUri);
+            session.addMessageHandler(String.class, message -> {
+                ServerMessage serverMessage = new Gson().fromJson(message, ServerMessage.class);
+                switch(serverMessage.getServerMessageType()) {
+                    case LOAD_GAME -> loadGame();
+                    case NOTIFICATION -> notification();
+                    default -> foundError();
+                }
+            });
+        } catch (Exception ex) {
+            throw new Exception("Something went wrong");
+        }
+    }
+
+    private void foundError() {
+    }
+
+    private void notification() {
+    }
+
+    private void loadGame() {
     }
 
     private boolean codeIsGood(int code) {
@@ -165,6 +191,5 @@ public class ServerFacade extends Endpoint {
 
     @Override
     public void onOpen(jakarta.websocket.Session session, EndpointConfig endpointConfig) {
-
     }
 }

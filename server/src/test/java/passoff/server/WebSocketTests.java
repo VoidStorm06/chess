@@ -39,8 +39,8 @@ public class WebSocketTests {
 
         serverFacade = new TestServerFacade("localhost", port);
         serverFacade.clear();
-        environment = new WebsocketTestingEnvironment("localhost", port, "/ws", org.junit.jupiter.api.TestFactory.getGsonBuilder());
-        waitTime = TestFactory.getMessageTime();
+        environment = new WebsocketTestingEnvironment("localhost", port, "/ws", passoff.server.TestFactory.getGsonBuilder());
+        waitTime = passoff.server.TestFactory.getMessageTime();
     }
 
     @BeforeEach
