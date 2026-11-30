@@ -7,6 +7,7 @@ import jakarta.websocket.Endpoint;
 import model.*;
 import websocket.messages.ServerMessage;
 
+import java.io.IOException;
 import java.lang.reflect.Type;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -18,6 +19,7 @@ import java.util.Map;
 public class ServerFacade extends Endpoint {
     private final HttpClient client = HttpClient.newHttpClient();
     private final String serverUrl;
+    private Session session;
 
     public ServerFacade(String url) throws Exception{
         try {
@@ -161,13 +163,13 @@ public class ServerFacade extends Endpoint {
             String wsUrl = serverUrl.replace("http", "ws");
             URI wsUri = new URI(wsUrl + "/ws");
             WebSocketContainer container = ContainerProvider.getWebSocketContainer();
-            Session session = container.connectToServer(this, wsUri);
+            session = container.connectToServer(this, wsUri);
             session.addMessageHandler(String.class, message -> {
                 ServerMessage serverMessage = new Gson().fromJson(message, ServerMessage.class);
                 switch(serverMessage.getServerMessageType()) {
-                    case LOAD_GAME -> loadGame();
-                    case NOTIFICATION -> notification();
-                    default -> foundError();
+                    case LOAD_GAME -> loadGame(serverMessage);
+                    case NOTIFICATION -> notification(serverMessage);
+                    default -> foundError(serverMessage);
                 }
             });
         } catch (Exception ex) {
@@ -175,13 +177,19 @@ public class ServerFacade extends Endpoint {
         }
     }
 
-    private void foundError() {
+    private void foundError(ServerMessage serverMessage) {
     }
 
-    private void notification() {
+    private void notification(ServerMessage serverMessage) {
     }
 
-    private void loadGame() {
+    private void loadGame(ServerMessage serverMessage) {
+    }
+
+    public void close() throws IOException {
+        if (session != null && session.isOpen()) {
+            session.close();
+        }
     }
 
     private boolean codeIsGood(int code) {
