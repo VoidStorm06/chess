@@ -148,6 +148,7 @@ public class ClientLogic implements ServerMessageObserver{
 
     private String resign() {
         inGame = false;
+
         return "Game has been resigned";
     }
 
@@ -171,8 +172,9 @@ public class ClientLogic implements ServerMessageObserver{
         return "";
     }
 
-    private String leave() {
+    private String leave() throws Exception {
         inGame = false;
+        serverFacade.resign(authToken, currGameId);
         return "leaving game";
     }
 

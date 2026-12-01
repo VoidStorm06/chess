@@ -272,4 +272,8 @@ public class ChessGame {
     public void gameFinished() {
         finished = true;
     }
+
+    public boolean isGameFinished() {
+        return finished;
+    }
 }

@@ -7,6 +7,7 @@ import io.javalin.*;
 import io.javalin.http.Context;
 import io.javalin.websocket.*;
 import model.*;
+import org.eclipse.jetty.server.Authentication;
 import org.jetbrains.annotations.NotNull;
 import service.*;
 import websocket.commands.ConnectGameCommand;
@@ -157,6 +158,7 @@ public class Server implements WsConnectHandler, WsMessageHandler, WsCloseHandle
         ArrayList<ServerMessage> messages = services.makeMove(command);
         if (messages.getFirst().getServerMessageType() == ServerMessage.ServerMessageType.ERROR) {
             context.session.getRemote().sendString(new Gson().toJson(messages.getFirst()));
+            return;
         }
         ServerMessage makeMove = messages.get(0);
         ServerMessage moveMade = messages.get(1);
@@ -172,7 +174,15 @@ public class Server implements WsConnectHandler, WsMessageHandler, WsCloseHandle
     }
 
     public void resign(WsMessageContext context) throws Exception {
-
+        UserGameCommand command = new Gson().fromJson(context.message(), UserGameCommand.class);
+        ArrayList<ServerMessage> messages = services.resign(command);
+        if (messages.getFirst().getServerMessageType().equals(ServerMessage.ServerMessageType.ERROR)) {
+            context.session.getRemote().sendString(new Gson().toJson(messages.getFirst()));
+            return;
+        }
+        ServerMessage resigned = messages.getFirst();
+        broadcastAll(resigned, command.getGameID());
+        connectionManager.remove(command.getGameID());
     }
 
     public void broadcastAll(ServerMessage message, int gameId) throws Exception {

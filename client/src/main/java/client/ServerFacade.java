@@ -198,6 +198,12 @@ public class ServerFacade extends Endpoint {
         session.getBasicRemote().sendText(new Gson().toJson(command));
     }
 
+    public void resign(String authToken, int gameId) throws Exception {
+        UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameId);
+        session.getBasicRemote().sendText(new Gson().toJson(command));
+        close();
+    }
+
     public void close() throws IOException {
         if (session != null && session.isOpen()) {
             session.close();

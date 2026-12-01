@@ -181,6 +181,9 @@ public class Services {
         if (game.getTeamTurn() != color) {
             return craftErrors("You can only play on your own turn.");
         }
+        if (game.isGameFinished()) {
+            return craftErrors("Cannot make moves on a finished game");
+        }
         try {
             game.makeMove(command.getMove());
             dataAccess.updateGame(new GameData(gameData.gameID(), gameData.whiteUsername(),
@@ -221,9 +224,36 @@ public class Services {
 
     }
 
-    public void resign(UserGameCommand command) {
-
+    public ArrayList<ServerMessage> resign(UserGameCommand command) {
+        ArrayList<ServerMessage> messages = new ArrayList<>();
+        try {
+            validAuthToken(new AuthData(null, command.getAuthToken()));
+        } catch (DataAccessException ex) {
+            return craftErrors("Invalid auth token");
+        }
+        GameData gameData;
+        try {
+            AuthData authData = dataAccess.getAuth(new AuthData(null, command.getAuthToken()));
+            gameData = dataAccess.getGame(command.getGameID());
+            ChessGame game = gameData.game();
+            if (!gameData.blackUsername().equals(authData.username())
+                    && !gameData.whiteUsername().equals(authData.username())) {
+                return craftErrors("Cannot resign if you are an observer");
+            }
+            if (game.isGameFinished()) {
+                return craftErrors("cannot resign on a finished game");
+            }
+            game.gameFinished();
+            dataAccess.updateGame(new GameData(gameData.gameID(), gameData.whiteUsername(),
+                    gameData.blackUsername(), gameData.gameName(), game));
+            ServerMessage resigned = new NotifyGameMessage(ServerMessage.ServerMessageType.NOTIFICATION, authData.username() + " has resigned.");
+            messages.add(resigned);
+        } catch (DataAccessException ex) {
+            return craftErrors("Invalid gameID");
+        }
+        return messages;
     }
+
 
     private ArrayList<ServerMessage> craftErrors(String message) {
         ArrayList<ServerMessage> messages = new ArrayList<>();
