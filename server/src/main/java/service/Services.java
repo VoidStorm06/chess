@@ -1,9 +1,14 @@
 package service;
 
+import chess.ChessGame;
 import dataaccess.DAO;
 import dataaccess.DataAccessException;
 import model.*;
+import websocket.commands.ConnectGameCommand;
 import websocket.commands.UserGameCommand;
+import websocket.messages.LoadGameMessage;
+import websocket.messages.NotifyGameMessage;
+import websocket.messages.ServerMessage;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -113,8 +118,17 @@ public class Services {
         }
     }
 
-    public void connect(UserGameCommand command) {
-
+    public ArrayList<ServerMessage> connect(ConnectGameCommand command) throws DataAccessException {
+        ChessGame game = dataAccess.getGame(command.getGameID()).game();
+        ServerMessage message = new LoadGameMessage(ServerMessage.ServerMessageType.LOAD_GAME,
+                game);
+        ServerMessage notification = new NotifyGameMessage(
+                ServerMessage.ServerMessageType.NOTIFICATION,
+                command.getUser() + " has joined the game as " + command.getRole());
+        ArrayList<ServerMessage> messages = new ArrayList<>();
+        messages.add(message);
+        messages.add(notification);
+        return messages;
     }
 
     public void makeMove(UserGameCommand command) {

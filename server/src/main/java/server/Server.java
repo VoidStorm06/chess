@@ -9,10 +9,15 @@ import io.javalin.websocket.*;
 import model.*;
 import org.jetbrains.annotations.NotNull;
 import service.*;
+import websocket.commands.ConnectGameCommand;
+import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
 import jakarta.websocket.*;
+import websocket.messages.ServerMessage;
 
+import java.io.IOException;
 import java.util.*;
+import org.eclipse.jetty.websocket.api.Session;
 
 public class Server implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
     private final Services services;
@@ -123,11 +128,59 @@ public class Server implements WsConnectHandler, WsMessageHandler, WsCloseHandle
     public void handleMessage(@NotNull WsMessageContext context) throws Exception {
         UserGameCommand command = new Gson().fromJson(context.message(), UserGameCommand.class);
         switch (command.getCommandType()) {
-            case CONNECT -> services.connect(command);
-            case MAKE_MOVE -> services.makeMove(command);
-            case LEAVE -> services.leave(command);
-            case RESIGN -> services.resign(command);
+            case CONNECT -> connect(context);
+            case MAKE_MOVE -> makeMove(context);
+            case LEAVE -> leave(context);
+            case RESIGN -> resign(context);
         }
 
+    }
+
+    public void connect(WsMessageContext context) throws Exception {
+        ConnectGameCommand command = new Gson().fromJson(context.message(), ConnectGameCommand.class);
+        connectionManager.computeIfAbsent(command.getGameID(), id -> new ArrayList<>())
+                .add(context.session);
+        ArrayList<ServerMessage> messages = services.connect(command);
+        ServerMessage game = messages.get(0);
+        ServerMessage notification = messages.get(1);
+        context.session.getRemote().sendString(new Gson().toJson(game));
+        broadcastAll(context.session, notification, command.getGameID());
+    }
+
+    public void makeMove(WsMessageContext context) throws Exception {
+        MakeMoveCommand command = new Gson().fromJson(context.message(), MakeMoveCommand.class);
+
+    }
+
+    public void leave(WsMessageContext context) throws Exception {
+
+    }
+
+    public void resign(WsMessageContext context) throws Exception {
+
+    }
+
+    public void broadcastAll(ServerMessage message, int gameId) throws Exception {
+        broadcastAll(null, message, gameId);
+    }
+
+    public void broadcastAll(Session avoidSession, ServerMessage message, int gameId) throws Exception {
+        String broadcast = new Gson().toJson(message);
+        Iterator<Session> sessions = connectionManager.get(gameId).iterator();
+        while(sessions.hasNext()) {
+            Session session = sessions.next();
+            if (!session.isOpen()) {
+                sessions.remove();
+                continue;
+            }
+            if (session == avoidSession) {
+                continue;
+            }
+            try {
+                session.getRemote().sendString(broadcast);
+            } catch (IOException ex) {
+                sessions.remove();
+            }
+        }
     }
 }
