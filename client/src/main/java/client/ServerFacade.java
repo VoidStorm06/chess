@@ -8,6 +8,7 @@ import com.google.gson.reflect.TypeToken;
 import jakarta.websocket.*;
 import jakarta.websocket.Endpoint;
 import model.*;
+import websocket.commands.ConnectGameCommand;
 import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ErrorServerMessage;
@@ -165,7 +166,7 @@ public class ServerFacade extends Endpoint {
             throw new RuntimeException("Server Error: " + ex.getMessage());
         }
         startWS();
-        UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameId);
+        UserGameCommand command = new ConnectGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameId, playerColor);
         session.getBasicRemote().sendText(new Gson().toJson(command));
     }
 

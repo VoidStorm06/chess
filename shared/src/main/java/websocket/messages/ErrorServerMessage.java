@@ -4,7 +4,7 @@ import java.util.Objects;
 
 public class ErrorServerMessage extends ServerMessage {
 
-    private final String errorMessage;
+    private String errorMessage;
 
     public ErrorServerMessage(ServerMessageType type, String error) {
         super(type);

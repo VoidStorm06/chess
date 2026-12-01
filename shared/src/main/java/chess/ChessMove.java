@@ -9,9 +9,9 @@ import java.util.Objects;
  * signature of the existing methods.
  */
 public class ChessMove {
-    private final ChessPosition start;
-    private final ChessPosition end;
-    private final ChessPiece.PieceType promote;
+    private ChessPosition start;
+    private ChessPosition end;
+    private ChessPiece.PieceType promote;
 
     @Override
     public boolean equals(Object o) {

@@ -10,8 +10,8 @@ import java.util.Objects;
  */
 public class ChessPosition {
 
-    private final int row;
-    private final int column;
+    private int row;
+    private int column;
 
     public ChessPosition(int row, int col) {
         this.row = row;

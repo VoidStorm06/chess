@@ -79,7 +79,9 @@ public class ClientLogic implements ServerMessageObserver{
         var result = "";
         while (!result.equals("quit")) {
             String user;
-            if (loggedIn) {
+            if (inGame) {
+                user = "In_Game";
+            } else if (loggedIn) {
                 user = "Logged_In";
             } else {
                 user = "Logged_Out";
@@ -342,7 +344,7 @@ public class ClientLogic implements ServerMessageObserver{
             } else {
                 role = "observer";
             }
-            return "";
+            return "joining game";
         } catch (Exception ex) {
             return ex.getMessage();
         }
@@ -361,6 +363,7 @@ public class ClientLogic implements ServerMessageObserver{
             currGameId = Integer.parseInt(inputs[1]);
             serverFacade.joinGame(authToken, Integer.parseInt(inputs[1]), "observer");
             inGame = true;
+            role = "observer";
             return "";
         } catch (Exception ex) {
             return ex.getMessage();

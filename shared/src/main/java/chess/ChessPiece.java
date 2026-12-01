@@ -10,8 +10,8 @@ import java.util.Objects;
  * signature of the existing methods.
  */
 public class ChessPiece {
-    private final ChessGame.TeamColor color;
-    private final ChessPiece.PieceType type;
+    private ChessGame.TeamColor color;
+    private ChessPiece.PieceType type;
 
     @Override
     public boolean equals(Object o) {

@@ -131,19 +131,21 @@ public class Services {
                 throw new Exception("Error: no game found");
             }
         } catch (Exception ex) {
-            ServerMessage error = new ErrorServerMessage(
-                    ServerMessage.ServerMessageType.ERROR, "Auth Token or Game ID is bad");
-            messages.add(error);
-            return messages;
+            return craftErrors("Auth Token or Game ID is bad");
         }
-        ChessGame game = dataAccess.getGame(command.getGameID()).game();
-        ServerMessage message = new LoadGameMessage(ServerMessage.ServerMessageType.LOAD_GAME,
-                game, command.getRole());
-        ServerMessage notification = new NotifyGameMessage(
-                ServerMessage.ServerMessageType.NOTIFICATION,
-                command.getUser() + " has joined the game as " + command.getRole());
-        messages.add(message);
-        messages.add(notification);
+        try {
+            AuthData authData = dataAccess.getAuth(new AuthData(null, command.getAuthToken()));
+            ChessGame game = dataAccess.getGame(command.getGameID()).game();
+            ServerMessage message = new LoadGameMessage(ServerMessage.ServerMessageType.LOAD_GAME,
+                    game, command.getRole());
+            ServerMessage notification = new NotifyGameMessage(
+                    ServerMessage.ServerMessageType.NOTIFICATION,
+                    authData.username() + " has joined the game as " + command.getRole());
+            messages.add(message);
+            messages.add(notification);
+        } catch (DataAccessException ex) {
+            return craftErrors("Auth Token is bad");
+        }
         return messages;
     }
 

@@ -4,7 +4,7 @@ import java.util.Objects;
 
 public class NotifyGameMessage extends ServerMessage {
 
-    private final String message;
+    private String message;
 
     public NotifyGameMessage(ServerMessageType type, String message) {
         super(type);
