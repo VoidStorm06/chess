@@ -2,9 +2,12 @@ package client;
 
 import chess.ChessGame;
 
+import chess.ChessMove;
 import chess.ChessPiece;
 import chess.ChessPosition;
 import model.*;
+import websocket.commands.MakeMoveCommand;
+import websocket.commands.UserGameCommand;
 import websocket.messages.ErrorServerMessage;
 import websocket.messages.LoadGameMessage;
 import websocket.messages.NotifyGameMessage;
@@ -23,6 +26,7 @@ public class ClientLogic implements ServerMessageObserver{
     boolean inGame = false;
     boolean observer = false;
     private String authToken;
+    private int currGameId;
 
     public ClientLogic(String url) throws Exception{
         try {
@@ -123,7 +127,7 @@ public class ClientLogic implements ServerMessageObserver{
                 case "observe" -> observe(inputs);
                 default -> throw new SecurityException("Cannot perform action");
             };
-        } catch (SecurityException ex) {
+        } catch (Exception ex) {
             return ex.getMessage();
         }
     }
@@ -148,13 +152,23 @@ public class ClientLogic implements ServerMessageObserver{
         return "Game has been resigned";
     }
 
-    private String makeMove(String[] inputs) {
+    private String makeMove(String[] inputs) throws Exception{
         if (inputs.length != 3) {
             throw new IllegalArgumentException("Incorrect number of arguments");
         }
         if (!inputs[1].matches("[a-h][1-8]") || !inputs[2].matches("[a-h][1-8]")) {
             throw new IllegalArgumentException("Input valid moves");
         }
+        String[] input = inputs[1].split("");
+        int getPos = Character.toLowerCase(Integer.parseInt(input[0])) - 'a';
+        int getCol = Integer.parseInt(input[1]);
+        ChessPosition start = new ChessPosition(getCol, getPos);
+        input = inputs[2].split("");
+        getPos = Character.toLowerCase(Integer.parseInt(input[0])) - 'a';
+        getCol = Integer.parseInt(input[1]);
+        ChessPosition end = new ChessPosition(getCol, getPos);
+        ChessMove move = new ChessMove(start, end, null);
+        serverFacade.makeMove(authToken, currGameId, move);
         return "";
     }
 
@@ -308,6 +322,7 @@ public class ClientLogic implements ServerMessageObserver{
             if (!inputs[2].equals("white") && !inputs[2].equals("black")) {
                 throw new IllegalArgumentException("Error: must be join game as WHITE or BLACK player");
             }
+            currGameId = Integer.parseInt(inputs[1]);
             serverFacade.joinGame(authToken, Integer.parseInt(inputs[1]), inputs[2]);
             inGame = true;
             return "";
@@ -326,6 +341,7 @@ public class ClientLogic implements ServerMessageObserver{
             } catch (Exception ex) {
                 throw new IllegalArgumentException("Error: not a valid Game ID");
             }
+            currGameId = Integer.parseInt(inputs[1]);
             serverFacade.joinGame(authToken, Integer.parseInt(inputs[1]), "observer");
             observer = true;
             return "";

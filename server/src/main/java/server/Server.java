@@ -154,7 +154,10 @@ public class Server implements WsConnectHandler, WsMessageHandler, WsCloseHandle
 
     public void makeMove(WsMessageContext context) throws Exception {
         MakeMoveCommand command = new Gson().fromJson(context.message(), MakeMoveCommand.class);
-
+        ArrayList<ServerMessage> messages = services.makeMove(command);
+        if (messages.getFirst().getServerMessageType() == ServerMessage.ServerMessageType.ERROR) {
+            context.session.getRemote().sendString(new Gson().toJson(messages.getFirst()));
+        }
     }
 
     public void leave(WsMessageContext context) throws Exception {

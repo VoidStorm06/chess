@@ -1,5 +1,6 @@
 package client;
 
+import chess.ChessMove;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -7,6 +8,7 @@ import com.google.gson.reflect.TypeToken;
 import jakarta.websocket.*;
 import jakarta.websocket.Endpoint;
 import model.*;
+import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ErrorServerMessage;
 import websocket.messages.LoadGameMessage;
@@ -188,6 +190,11 @@ public class ServerFacade extends Endpoint {
         } catch (Exception ex) {
             throw new Exception("Error: " + ex.getMessage());
         }
+    }
+
+    public void makeMove(String authToken, int gameId, ChessMove move) throws Exception {
+        UserGameCommand command = new MakeMoveCommand(UserGameCommand.CommandType.MAKE_MOVE, authToken, gameId, move);
+        session.getBasicRemote().sendText(new Gson().toJson(command));
     }
 
     public void close() throws IOException {

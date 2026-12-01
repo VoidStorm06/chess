@@ -1,10 +1,12 @@
 package service;
 
 import chess.ChessGame;
+import chess.InvalidMoveException;
 import dataaccess.DAO;
 import dataaccess.DataAccessException;
 import model.*;
 import websocket.commands.ConnectGameCommand;
+import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ErrorServerMessage;
 import websocket.messages.LoadGameMessage;
@@ -144,8 +146,24 @@ public class Services {
         return messages;
     }
 
-    public void makeMove(UserGameCommand command) {
-
+    public ArrayList<ServerMessage> makeMove(MakeMoveCommand command) throws Exception{
+        ArrayList<ServerMessage> messages = new ArrayList<>();
+        ChessGame game = dataAccess.getGame(command.getGameID()).game();
+        try {
+            validAuthToken(new AuthData(null, command.getAuthToken()));
+            game.makeMove(command.getMove());
+        } catch (InvalidMoveException ex) {
+            ErrorServerMessage error = new ErrorServerMessage(
+                    ServerMessage.ServerMessageType.ERROR, "Invalid Move");
+            messages.add(error);
+            return messages;
+        } catch (DataAccessException ex) {
+            ErrorServerMessage error = new ErrorServerMessage(
+                    ServerMessage.ServerMessageType.ERROR, "Bad Auth Token");
+            messages.add(error);
+            return messages;
+        }
+        return messages;
     }
 
     public void leave(UserGameCommand command) {
