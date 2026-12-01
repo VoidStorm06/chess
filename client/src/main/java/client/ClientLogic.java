@@ -14,6 +14,7 @@ import websocket.messages.NotifyGameMessage;
 import websocket.messages.ServerMessage;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Objects;
 import java.util.Scanner;
 
@@ -26,6 +27,8 @@ public class ClientLogic implements ServerMessageObserver{
     boolean inGame = false;
     private String authToken;
     private int currGameId;
+    private ChessGame game;
+    String role;
 
     public ClientLogic(String url) throws Exception{
         try {
@@ -67,6 +70,7 @@ public class ClientLogic implements ServerMessageObserver{
 
     private void loadGame(LoadGameMessage message) {
         printGame(message.getGame(), message.getRole());
+        game = message.getGame();
     }
 
     public void run() {
@@ -142,8 +146,9 @@ public class ClientLogic implements ServerMessageObserver{
         String[] input = inputs[1].split("");
         int getPos = Character.toLowerCase(Integer.parseInt(input[0])) - 'a';
         int getCol = Integer.parseInt(input[1]);
-        //rework printGame to account for the colors,
-        // or make a second that includes an array of pos to change color
+        ChessPosition pos = new ChessPosition(getPos, getCol);
+        Collection<ChessMove> moves = game.validMoves(pos);
+        printGameWithMoves(game, role, moves);
         return "";
     }
 
@@ -151,6 +156,8 @@ public class ClientLogic implements ServerMessageObserver{
         inGame = false;
         serverFacade.resign(authToken, currGameId);
         currGameId = -1;
+        game = null;
+        role = null;
         return "Game has been resigned";
     }
 
@@ -164,11 +171,11 @@ public class ClientLogic implements ServerMessageObserver{
         String[] input = inputs[1].split("");
         int getPos = Character.toLowerCase(Integer.parseInt(input[0])) - 'a';
         int getCol = Integer.parseInt(input[1]);
-        ChessPosition start = new ChessPosition(getCol, getPos);
+        ChessPosition start = new ChessPosition(getPos, getCol);
         input = inputs[2].split("");
         getPos = Character.toLowerCase(Integer.parseInt(input[0])) - 'a';
         getCol = Integer.parseInt(input[1]);
-        ChessPosition end = new ChessPosition(getCol, getPos);
+        ChessPosition end = new ChessPosition(getPos, getCol);
         ChessMove move = new ChessMove(start, end, null);
         serverFacade.makeMove(authToken, currGameId, move);
         return "";
@@ -178,11 +185,13 @@ public class ClientLogic implements ServerMessageObserver{
         inGame = false;
         serverFacade.leave(authToken, currGameId);
         currGameId = -1;
+        game = null;
+        role = null;
         return "leaving game";
     }
 
     private String redraw() {
-        //printGame(new ChessGame(), )
+        printGame(game, role);
         return "";
     }
 
@@ -326,6 +335,13 @@ public class ClientLogic implements ServerMessageObserver{
             currGameId = Integer.parseInt(inputs[1]);
             serverFacade.joinGame(authToken, Integer.parseInt(inputs[1]), inputs[2]);
             inGame = true;
+            if (inputs[2].equals("white")) {
+                role = "white";
+            } else if (inputs[2].equals("black")) {
+                role = "black";
+            } else {
+                role = "observer";
+            }
             return "";
         } catch (Exception ex) {
             return ex.getMessage();
@@ -353,7 +369,13 @@ public class ClientLogic implements ServerMessageObserver{
     }
 
     private void printGame(ChessGame game, String playerColor) {
+        printGameWithMoves(game, playerColor, new ArrayList<ChessMove>());
+    }
+
+    private void printGameWithMoves(ChessGame game, String playerColor, Collection<ChessMove> moves) {
         String columns = "   A  B  C  D  E  F  G  H  ";
+        ChessPosition start = null;
+        String color;
         if (playerColor.equals("black")) {
             columns = "   H  G  F  E  D  C  B  A  ";
         }
@@ -365,21 +387,35 @@ public class ClientLogic implements ServerMessageObserver{
                 System.out.print(String.valueOf(9-i) + " ");
             }
             for (int j = 1; j < 9; j++) {
+                if (!moves.isEmpty()) {
+                    for (var item : moves) {
+                        start = item.getStartPosition();
+                        break;
+                    }
+                }
                 if (i%2 == 0) {
                     if (j%2 == 0) {
                         System.out.print(SET_BG_COLOR_WHITE);
-                        System.out.print(SET_TEXT_COLOR_WHITE);
+                        color = "light";
                     } else {
                         System.out.print(SET_BG_COLOR_DARK_GREY);
-                        System.out.print(SET_TEXT_COLOR_DARK_GREY);
+                        color = "dark";
                     }
                 } else {
                     if (j%2 == 0) {
                         System.out.print(SET_BG_COLOR_DARK_GREY);
-                        System.out.print(SET_TEXT_COLOR_DARK_GREY);
+                        color = "dark";
                     } else {
                         System.out.print(SET_BG_COLOR_WHITE);
-                        System.out.print(SET_TEXT_COLOR_WHITE);
+                        color = "light";
+                    }
+                }
+                ChessPosition pos = new ChessPosition(i, j);
+                if (moves.contains(new ChessMove(start, pos, null))) {
+                    if (color.equals("light")) {
+                        System.out.print(SET_BG_COLOR_GREEN);
+                    } else {
+                        System.out.print(SET_BG_COLOR_DARK_GREEN);
                     }
                 }
                 ChessPiece piece;
@@ -403,7 +439,7 @@ public class ClientLogic implements ServerMessageObserver{
                         default -> System.out.print(" P ");
                     }
                 } else {
-                    System.out.print(" E ");
+                    System.out.print("   ");
                 }
             }
             System.out.print(RESET_TEXT_COLOR);
