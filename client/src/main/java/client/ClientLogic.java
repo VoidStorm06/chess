@@ -146,9 +146,9 @@ public class ClientLogic implements ServerMessageObserver{
             throw new IllegalArgumentException("Not a valid move");
         }
         String[] input = inputs[1].split("");
-        int getPos = Character.toLowerCase(Integer.parseInt(input[0])) - 'a';
+        int getPos = Character.toLowerCase(input[0].charAt(0)) - 'a' + 1;
         int getCol = Integer.parseInt(input[1]);
-        ChessPosition pos = new ChessPosition(getPos, getCol);
+        ChessPosition pos = new ChessPosition(getCol, getPos);
         Collection<ChessMove> moves = game.validMoves(pos);
         printGameWithMoves(game, role, moves);
         return "";
@@ -171,11 +171,11 @@ public class ClientLogic implements ServerMessageObserver{
             throw new IllegalArgumentException("Input valid moves");
         }
         String[] input = inputs[1].split("");
-        int getPos = Character.toLowerCase(Integer.parseInt(input[0])) - 'a';
+        int getPos = Character.toLowerCase(input[0].charAt(0)) - 'a' + 1;
         int getCol = Integer.parseInt(input[1]);
         ChessPosition start = new ChessPosition(getPos, getCol);
         input = inputs[2].split("");
-        getPos = Character.toLowerCase(Integer.parseInt(input[0])) - 'a';
+        getPos = Character.toLowerCase(input[0].charAt(0)) - 'a' + 1;
         getCol = Integer.parseInt(input[1]);
         ChessPosition end = new ChessPosition(getPos, getCol);
         ChessMove move = new ChessMove(start, end, null);
@@ -389,13 +389,13 @@ public class ClientLogic implements ServerMessageObserver{
             } else {
                 System.out.print(String.valueOf(9-i) + " ");
             }
-            for (int j = 1; j < 9; j++) {
-                if (!moves.isEmpty()) {
-                    for (var item : moves) {
-                        start = item.getStartPosition();
-                        break;
-                    }
+            if (!moves.isEmpty()) {
+                for (var item : moves) {
+                    start = item.getStartPosition();
+                    break;
                 }
+            }
+            for (int j = 1; j < 9; j++) {
                 if (i%2 == 0) {
                     if (j%2 == 0) {
                         System.out.print(SET_BG_COLOR_WHITE);
@@ -413,7 +413,12 @@ public class ClientLogic implements ServerMessageObserver{
                         color = "light";
                     }
                 }
-                ChessPosition pos = new ChessPosition(i, j);
+                ChessPosition pos;
+                if (playerColor.equals("black")) {
+                    pos = new ChessPosition(i, 9-j);
+                } else {
+                    pos = new ChessPosition(9-i, j);
+                }
                 if (moves.contains(new ChessMove(start, pos, null))) {
                     if (color.equals("light")) {
                         System.out.print(SET_BG_COLOR_GREEN);
