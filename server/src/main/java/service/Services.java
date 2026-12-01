@@ -6,6 +6,7 @@ import dataaccess.DataAccessException;
 import model.*;
 import websocket.commands.ConnectGameCommand;
 import websocket.commands.UserGameCommand;
+import websocket.messages.ErrorServerMessage;
 import websocket.messages.LoadGameMessage;
 import websocket.messages.NotifyGameMessage;
 import websocket.messages.ServerMessage;
@@ -119,13 +120,25 @@ public class Services {
     }
 
     public ArrayList<ServerMessage> connect(ConnectGameCommand command) throws DataAccessException {
+        ArrayList<ServerMessage> messages = new ArrayList<>();
+        try {
+            AuthData tempAuth = new AuthData(null, command.getAuthToken());
+            validAuthToken(tempAuth);
+            if (dataAccess.getGame(command.getGameID()) == null) {
+                throw new Exception("Error: no game found");
+            }
+        } catch (Exception ex) {
+            ServerMessage error = new ErrorServerMessage(
+                    ServerMessage.ServerMessageType.ERROR, "Auth Token or Game ID is bad");
+            messages.add(error);
+            return messages;
+        }
         ChessGame game = dataAccess.getGame(command.getGameID()).game();
         ServerMessage message = new LoadGameMessage(ServerMessage.ServerMessageType.LOAD_GAME,
                 game);
         ServerMessage notification = new NotifyGameMessage(
                 ServerMessage.ServerMessageType.NOTIFICATION,
                 command.getUser() + " has joined the game as " + command.getRole());
-        ArrayList<ServerMessage> messages = new ArrayList<>();
         messages.add(message);
         messages.add(notification);
         return messages;

@@ -4,15 +4,15 @@ import java.util.Objects;
 
 public class ErrorServerMessage extends ServerMessage {
 
-    private final String error;
+    private final String errorMessage;
 
     public ErrorServerMessage(ServerMessageType type, String error) {
         super(type);
-        this.error = error;
+        this.errorMessage = error;
     }
 
     public String getError() {
-        return this.error;
+        return this.errorMessage;
     }
 
     @Override
@@ -24,11 +24,11 @@ public class ErrorServerMessage extends ServerMessage {
             return false;
         }
         ErrorServerMessage that = (ErrorServerMessage) o;
-        return Objects.equals(error, that.error);
+        return Objects.equals(errorMessage, that.errorMessage);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(super.hashCode(), error);
+        return Objects.hash(super.hashCode(), errorMessage);
     }
 }
