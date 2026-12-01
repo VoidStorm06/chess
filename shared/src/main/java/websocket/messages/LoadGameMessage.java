@@ -7,15 +7,19 @@ import java.util.Objects;
 public class LoadGameMessage extends ServerMessage{
 
     ChessGame game;
+    String role;
 
-    public LoadGameMessage(ServerMessageType type, ChessGame game) {
+    public LoadGameMessage(ServerMessageType type, ChessGame game, String role) {
         super(type);
         this.game = game;
+        this.role = role;
     }
 
     public ChessGame getGame() {
         return this.game;
     }
+
+    public String getRole() {return this.role; }
 
     @Override
     public boolean equals(Object o) {

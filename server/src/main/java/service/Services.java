@@ -135,7 +135,7 @@ public class Services {
         }
         ChessGame game = dataAccess.getGame(command.getGameID()).game();
         ServerMessage message = new LoadGameMessage(ServerMessage.ServerMessageType.LOAD_GAME,
-                game);
+                game, command.getRole());
         ServerMessage notification = new NotifyGameMessage(
                 ServerMessage.ServerMessageType.NOTIFICATION,
                 command.getUser() + " has joined the game as " + command.getRole());

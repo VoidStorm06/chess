@@ -1,11 +1,16 @@
 package client;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.google.gson.reflect.TypeToken;
 import jakarta.websocket.*;
 import jakarta.websocket.Endpoint;
 import model.*;
 import websocket.commands.UserGameCommand;
+import websocket.messages.ErrorServerMessage;
+import websocket.messages.LoadGameMessage;
+import websocket.messages.NotifyGameMessage;
 import websocket.messages.ServerMessage;
 import java.io.IOException;
 import java.lang.reflect.Type;
@@ -20,10 +25,12 @@ public class ServerFacade extends Endpoint {
     private final HttpClient client = HttpClient.newHttpClient();
     private final String serverUrl;
     private Session session;
+    private final ServerMessageObserver observer;
 
-    public ServerFacade(String url) throws Exception{
+    public ServerFacade(String url, ServerMessageObserver observer) throws Exception{
         try {
             serverUrl = url;
+            this.observer = observer;
         } catch (Exception ex) {
             throw new Exception("Something went wrong");
         }
@@ -167,29 +174,20 @@ public class ServerFacade extends Endpoint {
             WebSocketContainer container = ContainerProvider.getWebSocketContainer();
             session = container.connectToServer(this, wsUri);
             session.addMessageHandler(String.class, message -> {
-                ServerMessage serverMessage = new Gson().fromJson(message, ServerMessage.class);
-                switch(serverMessage.getServerMessageType()) {
-                    case LOAD_GAME -> loadGame(serverMessage);
-                    case NOTIFICATION -> notification(serverMessage);
-                    default -> foundError(serverMessage);
-                }
+                JsonObject json = JsonParser.parseString(message).getAsJsonObject();
+                String type = json.get("serverMessageType").getAsString();
+                ServerMessage serverMessage = switch (type) {
+                    case "ERROR" -> new Gson().fromJson(json, ErrorServerMessage.class);
+                    case "LOAD_GAME" -> new Gson().fromJson(json, LoadGameMessage.class);
+                    case "NOTIFICATION" -> new Gson().fromJson(json, NotifyGameMessage.class);
+                    default -> throw new IllegalArgumentException(
+                            "Unknown server message type: " + type);
+                };
+                observer.notify(serverMessage);
             });
         } catch (Exception ex) {
             throw new Exception("Error: " + ex.getMessage());
         }
-    }
-
-
-    private void loadGame(ServerMessage serverMessage) {
-
-    }
-
-    private void notification(ServerMessage serverMessage) {
-
-    }
-
-    private void foundError(ServerMessage serverMessage) {
-
     }
 
     public void close() throws IOException {

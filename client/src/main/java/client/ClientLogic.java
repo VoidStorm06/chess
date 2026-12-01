@@ -5,6 +5,10 @@ import chess.ChessGame;
 import chess.ChessPiece;
 import chess.ChessPosition;
 import model.*;
+import websocket.messages.ErrorServerMessage;
+import websocket.messages.LoadGameMessage;
+import websocket.messages.NotifyGameMessage;
+import websocket.messages.ServerMessage;
 
 import java.util.ArrayList;
 import java.util.Objects;
@@ -12,19 +16,53 @@ import java.util.Scanner;
 
 import static ui.EscapeSequences.*;
 
-public class ClientLogic {
+public class ClientLogic implements ServerMessageObserver{
     private String user = null;
     private final ServerFacade serverFacade;
     boolean loggedIn = false;
     boolean inGame = false;
+    boolean observer = false;
     private String authToken;
 
     public ClientLogic(String url) throws Exception{
         try {
-            serverFacade = new ServerFacade(url);
+            serverFacade = new ServerFacade(url, this);
         } catch (Exception ex) {
             throw new RuntimeException("Couldn't make Server Facade Connection");
         }
+    }
+
+    @Override
+    public void notify(ServerMessage message) {
+        switch (message.getServerMessageType()) {
+            case LOAD_GAME -> {
+                if (message instanceof LoadGameMessage loadMessage) {
+                loadGame(loadMessage);
+                }
+            }
+            case NOTIFICATION -> {
+                if (message instanceof NotifyGameMessage notifyMessage) {
+                    notification(notifyMessage);
+                }
+            }
+            case ERROR -> {
+                if (message instanceof ErrorServerMessage errorMessage) {
+                    foundError(errorMessage);
+                }
+            }
+        }
+    }
+
+    private void foundError(ErrorServerMessage message) {
+        System.out.println(message.getError());
+    }
+
+    private void notification(NotifyGameMessage message) {
+        System.out.println(message.getMessage());
+    }
+
+    private void loadGame(LoadGameMessage message) {
+        printGame(message.getGame(), message.getRole());
     }
 
     public void run() {
@@ -143,6 +181,9 @@ public class ClientLogic {
                     - login <USERNAME> <PASSWORD> - sign in with pre-existing user
                     - register <USERNAME> <PASSWORD> <EMAIL> - make a new user
                     """;
+        }
+        if (observer) {
+            return "Just sit back and enjoy the game!";
         }
         if (inGame) {
             return """
@@ -268,11 +309,6 @@ public class ClientLogic {
                 throw new IllegalArgumentException("Error: must be join game as WHITE or BLACK player");
             }
             serverFacade.joinGame(authToken, Integer.parseInt(inputs[1]), inputs[2]);
-            if (inputs[2].equals("white")) {
-
-            } else {
-
-            }
             inGame = true;
             return "";
         } catch (Exception ex) {
@@ -291,8 +327,7 @@ public class ClientLogic {
                 throw new IllegalArgumentException("Error: not a valid Game ID");
             }
             serverFacade.joinGame(authToken, Integer.parseInt(inputs[1]), "observer");
-            printGame(new ChessGame(), "white");
-            inGame = true;
+            observer = true;
             return "";
         } catch (Exception ex) {
             return ex.getMessage();

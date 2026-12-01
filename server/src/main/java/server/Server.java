@@ -141,7 +141,7 @@ public class Server implements WsConnectHandler, WsMessageHandler, WsCloseHandle
         connectionManager.computeIfAbsent(command.getGameID(), id -> new ArrayList<>())
                 .add(context.session);
         ArrayList<ServerMessage> messages = services.connect(command);
-        if (messages.size() == 1) {
+        if (messages.get(0).getServerMessageType() == ServerMessage.ServerMessageType.ERROR) {
             ServerMessage error = messages.getFirst();
             context.session.getRemote().sendString(new Gson().toJson(error));
             return;

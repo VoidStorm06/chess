@@ -9,7 +9,7 @@ import server.Server;
 
 
 public class ServerFacadeTests {
-
+    private static ClientLogic logic;
     private static Server server;
     private static String url;
     private static ServerFacade serverFacade;
@@ -20,7 +20,7 @@ public class ServerFacadeTests {
         var port = server.run(0);
         System.out.println("Started test HTTP server on " + port);
         url = String.format("http://localhost:%d", port);
-        serverFacade = new ServerFacade(url);
+        serverFacade = new ServerFacade(url, logic);
     }
 
     @BeforeEach
