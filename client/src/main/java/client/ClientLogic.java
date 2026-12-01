@@ -30,6 +30,7 @@ public class ClientLogic implements ServerMessageObserver{
     public ClientLogic(String url) throws Exception{
         try {
             serverFacade = new ServerFacade(url, this);
+            currGameId = -1;
         } catch (Exception ex) {
             throw new RuntimeException("Couldn't make Server Facade Connection");
         }
@@ -146,9 +147,10 @@ public class ClientLogic implements ServerMessageObserver{
         return "";
     }
 
-    private String resign() {
+    private String resign() throws Exception {
         inGame = false;
-
+        serverFacade.resign(authToken, currGameId);
+        currGameId = -1;
         return "Game has been resigned";
     }
 
@@ -174,7 +176,8 @@ public class ClientLogic implements ServerMessageObserver{
 
     private String leave() throws Exception {
         inGame = false;
-        serverFacade.resign(authToken, currGameId);
+        serverFacade.leave(authToken, currGameId);
+        currGameId = -1;
         return "leaving game";
     }
 

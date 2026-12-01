@@ -220,7 +220,32 @@ public class Services {
         return messages;
     }
 
-    public void leave(UserGameCommand command) {
+    public ArrayList<ServerMessage> leave(UserGameCommand command) {
+        ArrayList<ServerMessage> messages = new ArrayList<>();
+        try {
+            validAuthToken(new AuthData(null, command.getAuthToken()));
+        } catch (DataAccessException ex) {
+            return craftErrors("Invalid Auth Token");
+        }
+        try {
+            GameData gameData = dataAccess.getGame(command.getGameID());
+            AuthData authData = dataAccess.getAuth(new AuthData(null, command.getAuthToken()));
+            GameData updateGame = gameData;
+            if (gameData.whiteUsername() != null && gameData.whiteUsername().equals(authData.username())) {
+                updateGame = new GameData(gameData.gameID(), null,
+                        gameData.blackUsername(), gameData.gameName(), gameData.game());
+            } else if (gameData.blackUsername() != null && gameData.blackUsername().equals(authData.username())) {
+                updateGame = new GameData(gameData.gameID(), gameData.whiteUsername(),
+                        null, gameData.gameName(), gameData.game());
+            }
+            dataAccess.updateGame(updateGame);
+            ServerMessage leave = new NotifyGameMessage(ServerMessage.ServerMessageType.NOTIFICATION,
+                    authData.username() + " has left the game.");
+            messages.add(leave);
+        } catch (DataAccessException ex) {
+            return craftErrors("Invalid game ID");
+        }
+        return messages;
 
     }
 

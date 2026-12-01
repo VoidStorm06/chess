@@ -170,7 +170,15 @@ public class Server implements WsConnectHandler, WsMessageHandler, WsCloseHandle
     }
 
     public void leave(WsMessageContext context) throws Exception {
-
+        UserGameCommand command = new Gson().fromJson(context.message(), UserGameCommand.class);
+        ArrayList<ServerMessage> messages = services.leave(command);
+        if (messages.getFirst().getServerMessageType().equals(ServerMessage.ServerMessageType.ERROR)) {
+            context.session.getRemote().sendString(new Gson().toJson(messages.getFirst()));
+        }
+        ServerMessage leave = messages.getFirst();
+        broadcastAll(context.session, leave, command.getGameID());
+        ArrayList<Session> sessions = connectionManager.get(command.getGameID());
+        sessions.remove(context.session);
     }
 
     public void resign(WsMessageContext context) throws Exception {
