@@ -193,7 +193,8 @@ public class ServerFacade extends Endpoint {
     }
 
     public void makeMove(String authToken, int gameId, ChessMove move) throws Exception {
-        UserGameCommand command = new MakeMoveCommand(UserGameCommand.CommandType.MAKE_MOVE, authToken, gameId, move);
+        UserGameCommand command = new MakeMoveCommand(
+                UserGameCommand.CommandType.MAKE_MOVE, authToken, gameId, move);
         session.getBasicRemote().sendText(new Gson().toJson(command));
     }
 

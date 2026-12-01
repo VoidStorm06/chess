@@ -24,7 +24,6 @@ public class ClientLogic implements ServerMessageObserver{
     private final ServerFacade serverFacade;
     boolean loggedIn = false;
     boolean inGame = false;
-    boolean observer = false;
     private String authToken;
     private int currGameId;
 
@@ -196,9 +195,6 @@ public class ClientLogic implements ServerMessageObserver{
                     - register <USERNAME> <PASSWORD> <EMAIL> - make a new user
                     """;
         }
-        if (observer) {
-            return "Just sit back and enjoy the game!";
-        }
         if (inGame) {
             return """
                     - help - shows available commands
@@ -343,7 +339,7 @@ public class ClientLogic implements ServerMessageObserver{
             }
             currGameId = Integer.parseInt(inputs[1]);
             serverFacade.joinGame(authToken, Integer.parseInt(inputs[1]), "observer");
-            observer = true;
+            inGame = true;
             return "";
         } catch (Exception ex) {
             return ex.getMessage();

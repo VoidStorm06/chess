@@ -13,8 +13,8 @@ import websocket.commands.ConnectGameCommand;
 import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
 import jakarta.websocket.*;
+import websocket.messages.LoadGameMessage;
 import websocket.messages.ServerMessage;
-
 import java.io.IOException;
 import java.util.*;
 import org.eclipse.jetty.websocket.api.Session;
@@ -157,6 +157,13 @@ public class Server implements WsConnectHandler, WsMessageHandler, WsCloseHandle
         ArrayList<ServerMessage> messages = services.makeMove(command);
         if (messages.getFirst().getServerMessageType() == ServerMessage.ServerMessageType.ERROR) {
             context.session.getRemote().sendString(new Gson().toJson(messages.getFirst()));
+        }
+        ServerMessage makeMove = messages.get(0);
+        ServerMessage moveMade = messages.get(1);
+        broadcastAll(makeMove, command.getGameID());
+        broadcastAll(context.session, moveMade, command.getGameID());
+        if (messages.size() == 3) {
+            broadcastAll(messages.get(2), command.getGameID());
         }
     }
 

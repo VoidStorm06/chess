@@ -1,6 +1,7 @@
 package service;
 
 import chess.ChessGame;
+import chess.ChessPosition;
 import chess.InvalidMoveException;
 import dataaccess.DAO;
 import dataaccess.DataAccessException;
@@ -146,22 +147,72 @@ public class Services {
         return messages;
     }
 
-    public ArrayList<ServerMessage> makeMove(MakeMoveCommand command) throws Exception{
+    public ArrayList<ServerMessage> makeMove(MakeMoveCommand command) throws Exception {
         ArrayList<ServerMessage> messages = new ArrayList<>();
+        GameData gameData = dataAccess.getGame(command.getGameID());
         ChessGame game = dataAccess.getGame(command.getGameID()).game();
         try {
             validAuthToken(new AuthData(null, command.getAuthToken()));
+        }  catch (DataAccessException ex) {
+            return craftErrors("Bad Auth Token");
+        }
+        ChessGame.TeamColor color;
+        ChessGame.TeamColor enemyColor;
+        String role;
+        String enemyRole;
+        AuthData authData = dataAccess.getAuth(new AuthData(null, command.getAuthToken()));
+        String username = authData.username();
+        if (dataAccess.getGame(command.getGameID()).blackUsername().equals(username)) {
+            color = ChessGame.TeamColor.BLACK;
+            enemyColor = ChessGame.TeamColor.WHITE;
+            role = "black";
+            enemyRole = "white";
+        } else if (dataAccess.getGame(command.getGameID()).whiteUsername().equals(username)) {
+            color = ChessGame.TeamColor.WHITE;
+            enemyColor = ChessGame.TeamColor.BLACK;
+            role = "white";
+            enemyRole = "black";
+        } else {
+            return craftErrors("Not playing as a color, can't make moves");
+        }
+        if (game.getBoard().getPiece(command.getMove().getStartPosition()).getTeamColor() != color) {
+            return craftErrors("You can only move your own color pieces");
+        }
+        if (game.getTeamTurn() != color) {
+            return craftErrors("You can only play on your own turn.");
+        }
+        try {
             game.makeMove(command.getMove());
+            dataAccess.updateGame(new GameData(gameData.gameID(), gameData.whiteUsername(),
+                    gameData.blackUsername(), gameData.gameName(), game));
+            LoadGameMessage loadGame = new LoadGameMessage(ServerMessage.ServerMessageType.LOAD_GAME, game, role);
+            messages.add(loadGame);
+            ChessPosition start = command.getMove().getStartPosition();
+            String col =  String.valueOf((char) ('a' + start.getColumn() - 1));
+            String row = Integer.toString(start.getRow());
+            ChessPosition end = command.getMove().getEndPosition();
+            String endCol = String.valueOf((char) ('a' + end.getColumn() - 1));
+            String endRow = Integer.toString(end.getRow());
+            NotifyGameMessage moveMade = new NotifyGameMessage(ServerMessage.ServerMessageType.NOTIFICATION,
+                    authData.username() + " moved " + col + row + " to " + endCol + endRow);
+            messages.add(moveMade);
+            if (game.isInCheck(enemyColor)) {
+                NotifyGameMessage checkMade = new NotifyGameMessage(
+                        ServerMessage.ServerMessageType.NOTIFICATION, enemyRole + " is in check!");
+                messages.add(checkMade);
+            } else if (game.isInCheckmate(enemyColor)) {
+                game.gameFinished();
+                NotifyGameMessage stalemateMade = new NotifyGameMessage(
+                        ServerMessage.ServerMessageType.NOTIFICATION, enemyRole + " is in stalemate!");
+                messages.add(stalemateMade);
+            } else if (game.isInStalemate(enemyColor)) {
+                game.gameFinished();
+                NotifyGameMessage checkmateMade = new NotifyGameMessage(
+                        ServerMessage.ServerMessageType.NOTIFICATION,  enemyRole + " is in checkmate!");
+                messages.add(checkmateMade);
+            }
         } catch (InvalidMoveException ex) {
-            ErrorServerMessage error = new ErrorServerMessage(
-                    ServerMessage.ServerMessageType.ERROR, "Invalid Move");
-            messages.add(error);
-            return messages;
-        } catch (DataAccessException ex) {
-            ErrorServerMessage error = new ErrorServerMessage(
-                    ServerMessage.ServerMessageType.ERROR, "Bad Auth Token");
-            messages.add(error);
-            return messages;
+            return craftErrors("Move is invalid");
         }
         return messages;
     }
@@ -172,6 +223,14 @@ public class Services {
 
     public void resign(UserGameCommand command) {
 
+    }
+
+    private ArrayList<ServerMessage> craftErrors(String message) {
+        ArrayList<ServerMessage> messages = new ArrayList<>();
+        ErrorServerMessage error = new ErrorServerMessage(
+                ServerMessage.ServerMessageType.ERROR, message);
+        messages.add(error);
+        return messages;
     }
 }
 
