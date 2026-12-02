@@ -173,11 +173,11 @@ public class ClientLogic implements ServerMessageObserver{
         String[] input = inputs[1].split("");
         int getPos = Character.toLowerCase(input[0].charAt(0)) - 'a' + 1;
         int getCol = Integer.parseInt(input[1]);
-        ChessPosition start = new ChessPosition(getPos, getCol);
+        ChessPosition start = new ChessPosition(getCol, getPos);
         input = inputs[2].split("");
         getPos = Character.toLowerCase(input[0].charAt(0)) - 'a' + 1;
         getCol = Integer.parseInt(input[1]);
-        ChessPosition end = new ChessPosition(getPos, getCol);
+        ChessPosition end = new ChessPosition(getCol, getPos);
         ChessMove move = new ChessMove(start, end, null);
         serverFacade.makeMove(authToken, currGameId, move);
         return "";

@@ -164,12 +164,12 @@ public class Services {
         String enemyRole;
         AuthData authData = dataAccess.getAuth(new AuthData(null, command.getAuthToken()));
         String username = authData.username();
-        if (dataAccess.getGame(command.getGameID()).blackUsername().equals(username)) {
+        if (gameData.blackUsername() != null && gameData.blackUsername().equals(username)) {
             color = ChessGame.TeamColor.BLACK;
             enemyColor = ChessGame.TeamColor.WHITE;
             role = "black";
             enemyRole = "white";
-        } else if (dataAccess.getGame(command.getGameID()).whiteUsername().equals(username)) {
+        } else if (gameData.whiteUsername() != null && gameData.whiteUsername().equals(username)) {
             color = ChessGame.TeamColor.WHITE;
             enemyColor = ChessGame.TeamColor.BLACK;
             role = "white";
