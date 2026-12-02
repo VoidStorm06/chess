@@ -146,21 +146,24 @@ public class ClientLogic implements ServerMessageObserver{
         int getPos = Character.toLowerCase(input[0].charAt(0)) - 'a' + 1;
         int getCol = Integer.parseInt(input[1]);
         ChessPosition pos = new ChessPosition(getCol, getPos);
-        Collection<ChessMove> moves = game.validMoves(pos);
         if (game.getBoard().getPiece(pos) == null) {
             throw new IllegalArgumentException("No piece selected");
         }
+        Collection<ChessMove> moves = game.validMoves(pos);
         printGameWithMoves(game, role, moves);
         return "";
     }
 
     private String resign() throws Exception {
-        serverFacade.resign(authToken, currGameId);
-        if (role != "observer") {
-            inGame = false;
-            currGameId = -1;
-            game = null;
-            role = null;
+        // add confirmation
+        Scanner scanner = new Scanner(System.in);
+        String result;
+        System.out.println("Are you sure you want to resign? (yes/no)");
+        result = scanner.nextLine();
+        if (result.equalsIgnoreCase("yes")) {
+            serverFacade.resign(authToken, currGameId);
+        } else {
+            return "";
         }
         return "";
     }
@@ -170,7 +173,7 @@ public class ClientLogic implements ServerMessageObserver{
             throw new IllegalArgumentException("Incorrect number of arguments");
         }
         if (!inputs[1].matches("[a-h][1-8]") || !inputs[2].matches("[a-h][1-8]")) {
-            throw new IllegalArgumentException("Input valid moves");
+            throw new IllegalArgumentException("Input valid moves (letter/number) (i.e. a1)");
         }
         String[] input = inputs[1].split("");
         int getPos = Character.toLowerCase(input[0].charAt(0)) - 'a' + 1;
@@ -233,7 +236,7 @@ public class ClientLogic implements ServerMessageObserver{
                     - help - shows available commands
                     - redraw - redraws the current game board
                     - leave - leaves current game, but not as a resignation
-                    - move <START POSITION> <END POSITION> - makes a chess move
+                    - move <START POSITION> <END POSITION> <OPTIONAL: PROMOTION TYPE> - makes a chess move
                     - resign - forfeits the current game
                     - highlight <CHESS POSITION> - highlights legal moves for the selected chess piece
                     """;

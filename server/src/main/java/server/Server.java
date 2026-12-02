@@ -179,6 +179,7 @@ public class Server implements WsConnectHandler, WsMessageHandler, WsCloseHandle
         ServerMessage leave = messages.getFirst();
         broadcastAll(context.session, leave, command.getGameID());
         ArrayList<Session> sessions = connectionManager.get(command.getGameID());
+        context.session.close();
         sessions.remove(context.session);
     }
 
@@ -191,8 +192,6 @@ public class Server implements WsConnectHandler, WsMessageHandler, WsCloseHandle
         }
         ServerMessage resigned = messages.getFirst();
         broadcastAll(resigned, command.getGameID());
-        context.session.close();
-        connectionManager.remove(command.getGameID());
     }
 
     public void broadcastAll(ServerMessage message, int gameId) throws Exception {
