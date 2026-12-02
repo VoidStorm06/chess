@@ -1,10 +1,7 @@
 package client;
 
-import chess.ChessGame;
+import chess.*;
 
-import chess.ChessMove;
-import chess.ChessPiece;
-import chess.ChessPosition;
 import model.*;
 import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
@@ -168,8 +165,8 @@ public class ClientLogic implements ServerMessageObserver{
         return "";
     }
 
-    private String makeMove(String[] inputs) throws Exception{
-        if (inputs.length != 3) {
+    private String makeMove(String[] inputs) throws Exception {
+        if (inputs.length != 3 && inputs.length != 4) {
             throw new IllegalArgumentException("Incorrect number of arguments");
         }
         if (!inputs[1].matches("[a-h][1-8]") || !inputs[2].matches("[a-h][1-8]")) {
@@ -183,7 +180,30 @@ public class ClientLogic implements ServerMessageObserver{
         getPos = Character.toLowerCase(input[0].charAt(0)) - 'a' + 1;
         getCol = Integer.parseInt(input[1]);
         ChessPosition end = new ChessPosition(getCol, getPos);
-        ChessMove move = new ChessMove(start, end, null);
+        ChessPiece.PieceType pieceType = null;
+        if (game.getBoard().getPiece(start) == null) {
+            throw new IllegalArgumentException("Choose a position with your color chess piece");
+        }
+        if (game.getBoard().getPiece(start).getPieceType() == ChessPiece.PieceType.PAWN) {
+            if (role.equals("white") && end.getRow() == 8) {
+                switch (inputs[3]) {
+                    case "queen" -> pieceType = ChessPiece.PieceType.QUEEN;
+                    case "knight" -> pieceType = ChessPiece.PieceType.KNIGHT;
+                    case "bishop" -> pieceType = ChessPiece.PieceType.BISHOP;
+                    case "rook" -> pieceType = ChessPiece.PieceType.ROOK;
+                    default -> throw new IllegalArgumentException("not a valid piece promotion type");
+                }
+            } else if (role.equals("black") && end.getRow() == 1) {
+                switch (inputs[3]) {
+                    case "queen" -> pieceType = ChessPiece.PieceType.QUEEN;
+                    case "knight" -> pieceType = ChessPiece.PieceType.KNIGHT;
+                    case "bishop" -> pieceType = ChessPiece.PieceType.BISHOP;
+                    case "rook" -> pieceType = ChessPiece.PieceType.ROOK;
+                    default -> throw new IllegalArgumentException("not a valid piece promotion type");
+                }
+            }
+        }
+        ChessMove move = new ChessMove(start, end, pieceType);
         serverFacade.makeMove(authToken, currGameId, move);
         return "";
     }
