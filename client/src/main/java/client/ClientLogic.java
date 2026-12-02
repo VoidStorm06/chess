@@ -155,12 +155,14 @@ public class ClientLogic implements ServerMessageObserver{
     }
 
     private String resign() throws Exception {
-        inGame = false;
         serverFacade.resign(authToken, currGameId);
-        currGameId = -1;
-        game = null;
-        role = null;
-        return "Game has been resigned";
+        if (role != "observer") {
+            inGame = false;
+            currGameId = -1;
+            game = null;
+            role = null;
+        }
+        return "";
     }
 
     private String makeMove(String[] inputs) throws Exception{
@@ -376,6 +378,7 @@ public class ClientLogic implements ServerMessageObserver{
     }
 
     private void printGameWithMoves(ChessGame game, String playerColor, Collection<ChessMove> moves) {
+        System.out.print("\n");
         String columns = "   A  B  C  D  E  F  G  H  ";
         ChessPosition start = null;
         String color;

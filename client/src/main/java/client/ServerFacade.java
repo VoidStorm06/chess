@@ -202,13 +202,13 @@ public class ServerFacade extends Endpoint {
     public void resign(String authToken, int gameId) throws Exception {
         UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameId);
         session.getBasicRemote().sendText(new Gson().toJson(command));
-        close();
+        //close();
     }
 
     public void leave(String authToken, int gameId) throws Exception {
         UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameId);
         session.getBasicRemote().sendText(new Gson().toJson(command));
-        close();
+        //close();
     }
 
     public void close() throws IOException {

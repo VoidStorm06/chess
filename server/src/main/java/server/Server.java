@@ -174,6 +174,7 @@ public class Server implements WsConnectHandler, WsMessageHandler, WsCloseHandle
         ArrayList<ServerMessage> messages = services.leave(command);
         if (messages.getFirst().getServerMessageType().equals(ServerMessage.ServerMessageType.ERROR)) {
             context.session.getRemote().sendString(new Gson().toJson(messages.getFirst()));
+            return;
         }
         ServerMessage leave = messages.getFirst();
         broadcastAll(context.session, leave, command.getGameID());
@@ -190,6 +191,7 @@ public class Server implements WsConnectHandler, WsMessageHandler, WsCloseHandle
         }
         ServerMessage resigned = messages.getFirst();
         broadcastAll(resigned, command.getGameID());
+        context.session.close();
         connectionManager.remove(command.getGameID());
     }
 

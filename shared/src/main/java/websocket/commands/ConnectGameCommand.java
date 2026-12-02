@@ -4,7 +4,7 @@ import java.util.Objects;
 
 public class ConnectGameCommand extends UserGameCommand {
 
-    private final String role;
+    private String role;
 
     public ConnectGameCommand(CommandType commandType, String authToken,
                               Integer gameID, String role) {

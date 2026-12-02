@@ -6,7 +6,7 @@ import java.util.Objects;
 
 public class MakeMoveCommand extends UserGameCommand {
 
-    private final ChessMove move;
+    private ChessMove move;
 
     public MakeMoveCommand(CommandType commandType, String authToken, Integer gameID, ChessMove move) {
         super(commandType, authToken, gameID);

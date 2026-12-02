@@ -263,8 +263,11 @@ public class Services {
             AuthData authData = dataAccess.getAuth(new AuthData(null, command.getAuthToken()));
             gameData = dataAccess.getGame(command.getGameID());
             ChessGame game = gameData.game();
-            if (!gameData.blackUsername().equals(authData.username())
-                    && !gameData.whiteUsername().equals(authData.username())) {
+            if (gameData.blackUsername() == null && gameData.whiteUsername() == null) {
+                return craftErrors("Cannot resign if you are an observer");
+            }
+            if (!gameData.blackUsername().equals(authData.username()) &&
+                    !gameData.whiteUsername().equals(authData.username())) {
                 return craftErrors("Cannot resign if you are an observer");
             }
             if (game.isGameFinished()) {
@@ -280,7 +283,6 @@ public class Services {
         }
         return messages;
     }
-
 
     private ArrayList<ServerMessage> craftErrors(String message) {
         ArrayList<ServerMessage> messages = new ArrayList<>();
