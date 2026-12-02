@@ -153,6 +153,9 @@ public class Services {
         ArrayList<ServerMessage> messages = new ArrayList<>();
         GameData gameData = dataAccess.getGame(command.getGameID());
         ChessGame game = dataAccess.getGame(command.getGameID()).game();
+        if (game.isGameFinished()) {
+            return craftErrors("cannot make moves on a finished game");
+        }
         try {
             validAuthToken(new AuthData(null, command.getAuthToken()));
         }  catch (DataAccessException ex) {
@@ -183,9 +186,6 @@ public class Services {
         if (game.getTeamTurn() != color) {
             return craftErrors("You can only play on your own turn.");
         }
-        if (game.isGameFinished()) {
-            return craftErrors("Cannot make moves on a finished game");
-        }
         try {
             game.makeMove(command.getMove());
             dataAccess.updateGame(new GameData(gameData.gameID(), gameData.whiteUsername(),
@@ -201,21 +201,23 @@ public class Services {
             NotifyGameMessage moveMade = new NotifyGameMessage(ServerMessage.ServerMessageType.NOTIFICATION,
                     authData.username() + " moved " + col + row + " to " + endCol + endRow);
             messages.add(moveMade);
-            if (game.isInCheck(enemyColor)) {
-                NotifyGameMessage checkMade = new NotifyGameMessage(
-                        ServerMessage.ServerMessageType.NOTIFICATION, enemyRole + " is in check!");
-                messages.add(checkMade);
-            } else if (game.isInCheckmate(enemyColor)) {
-                game.gameFinished();
-                NotifyGameMessage stalemateMade = new NotifyGameMessage(
-                        ServerMessage.ServerMessageType.NOTIFICATION, enemyRole + " is in stalemate!");
-                messages.add(stalemateMade);
-            } else if (game.isInStalemate(enemyColor)) {
+            if (game.isInCheckmate(enemyColor)) {
                 game.gameFinished();
                 NotifyGameMessage checkmateMade = new NotifyGameMessage(
                         ServerMessage.ServerMessageType.NOTIFICATION,  enemyRole + " is in checkmate!");
                 messages.add(checkmateMade);
+            } else if (game.isInStalemate(enemyColor)) {
+                game.gameFinished();
+                NotifyGameMessage stalemateMade = new NotifyGameMessage(
+                        ServerMessage.ServerMessageType.NOTIFICATION, enemyRole + " is in stalemate!");
+                messages.add(stalemateMade);
+            } else if (game.isInCheck(enemyColor)) {
+            NotifyGameMessage checkMade = new NotifyGameMessage(
+                    ServerMessage.ServerMessageType.NOTIFICATION, enemyRole + " is in check!");
+            messages.add(checkMade);
             }
+            dataAccess.updateGame(new GameData(gameData.gameID(), gameData.whiteUsername(),
+                    gameData.blackUsername(), gameData.gameName(), game));
         } catch (InvalidMoveException ex) {
             return craftErrors("Move is invalid");
         }

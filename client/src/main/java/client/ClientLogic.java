@@ -69,7 +69,7 @@ public class ClientLogic implements ServerMessageObserver{
     }
 
     private void loadGame(LoadGameMessage message) {
-        printGame(message.getGame(), message.getRole());
+        printGame(message.getGame(), role);
         game = message.getGame();
     }
 
@@ -150,6 +150,9 @@ public class ClientLogic implements ServerMessageObserver{
         int getCol = Integer.parseInt(input[1]);
         ChessPosition pos = new ChessPosition(getCol, getPos);
         Collection<ChessMove> moves = game.validMoves(pos);
+        if (game.getBoard().getPiece(pos) == null) {
+            throw new IllegalArgumentException("No piece selected");
+        }
         printGameWithMoves(game, role, moves);
         return "";
     }
