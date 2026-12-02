@@ -164,19 +164,19 @@ public class Services {
         ChessGame.TeamColor color;
         ChessGame.TeamColor enemyColor;
         String role;
-        String enemyRole;
+        String enemyName;
         AuthData authData = dataAccess.getAuth(new AuthData(null, command.getAuthToken()));
         String username = authData.username();
         if (gameData.blackUsername() != null && gameData.blackUsername().equals(username)) {
             color = ChessGame.TeamColor.BLACK;
             enemyColor = ChessGame.TeamColor.WHITE;
             role = "black";
-            enemyRole = "white";
+            enemyName = gameData.whiteUsername();
         } else if (gameData.whiteUsername() != null && gameData.whiteUsername().equals(username)) {
             color = ChessGame.TeamColor.WHITE;
             enemyColor = ChessGame.TeamColor.BLACK;
             role = "white";
-            enemyRole = "black";
+            enemyName = gameData.blackUsername();
         } else {
             return craftErrors("Not playing as a color, can't make moves");
         }
@@ -204,16 +204,16 @@ public class Services {
             if (game.isInCheckmate(enemyColor)) {
                 game.gameFinished();
                 NotifyGameMessage checkmateMade = new NotifyGameMessage(
-                        ServerMessage.ServerMessageType.NOTIFICATION,  enemyRole + " is in checkmate!");
+                        ServerMessage.ServerMessageType.NOTIFICATION,  enemyName + " is in checkmate!");
                 messages.add(checkmateMade);
             } else if (game.isInStalemate(enemyColor)) {
                 game.gameFinished();
                 NotifyGameMessage stalemateMade = new NotifyGameMessage(
-                        ServerMessage.ServerMessageType.NOTIFICATION, enemyRole + " is in stalemate!");
+                        ServerMessage.ServerMessageType.NOTIFICATION, enemyName + " is in stalemate!");
                 messages.add(stalemateMade);
             } else if (game.isInCheck(enemyColor)) {
             NotifyGameMessage checkMade = new NotifyGameMessage(
-                    ServerMessage.ServerMessageType.NOTIFICATION, enemyRole + " is in check!");
+                    ServerMessage.ServerMessageType.NOTIFICATION, enemyName + " is in check!");
             messages.add(checkMade);
             }
             dataAccess.updateGame(new GameData(gameData.gameID(), gameData.whiteUsername(),
