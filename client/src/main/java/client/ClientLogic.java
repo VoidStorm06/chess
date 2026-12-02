@@ -185,15 +185,7 @@ public class ClientLogic implements ServerMessageObserver{
             throw new IllegalArgumentException("Choose a position with your color chess piece");
         }
         if (game.getBoard().getPiece(start).getPieceType() == ChessPiece.PieceType.PAWN) {
-            if (role.equals("white") && end.getRow() == 8) {
-                switch (inputs[3]) {
-                    case "queen" -> pieceType = ChessPiece.PieceType.QUEEN;
-                    case "knight" -> pieceType = ChessPiece.PieceType.KNIGHT;
-                    case "bishop" -> pieceType = ChessPiece.PieceType.BISHOP;
-                    case "rook" -> pieceType = ChessPiece.PieceType.ROOK;
-                    default -> throw new IllegalArgumentException("not a valid piece promotion type");
-                }
-            } else if (role.equals("black") && end.getRow() == 1) {
+            if ((role.equals("white") && end.getRow() == 8) || (role.equals("black") && end.getRow() == 1)) {
                 switch (inputs[3]) {
                     case "queen" -> pieceType = ChessPiece.PieceType.QUEEN;
                     case "knight" -> pieceType = ChessPiece.PieceType.KNIGHT;
