@@ -155,7 +155,6 @@ public class ClientLogic implements ServerMessageObserver{
     }
 
     private String resign() throws Exception {
-        // add confirmation
         Scanner scanner = new Scanner(System.in);
         String result;
         System.out.println("Are you sure you want to resign? (yes/no)");
